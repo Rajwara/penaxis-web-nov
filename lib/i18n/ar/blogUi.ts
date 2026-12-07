@@ -28,6 +28,11 @@ const blogUi: Record<string, string> = {
 
   // Author (lib/blog.ts)
   "Penaxis Team": "فريق Penaxis",
+
+  // WordPress posts: "In English" label on the Arabic blog, and the Arabic
+  // name of a category when an Arabic post uses the English category
+  "In English": "بالإنجليزية",
+  "AI & Automation": "الذكاء الاصطناعي والأتمتة",
   "Practical notes from the Penaxis team on AI-powered MVPs, custom software, digital transformation and sales growth.":
     "ملاحظات عملية من فريق Penaxis حول المنتجات الأولية (MVP) المدعومة بالذكاء الاصطناعي، والبرمجيات المخصّصة، والتحول الرقمي، ونمو المبيعات.",
 
