@@ -68,4 +68,10 @@ const blogUi: Record<string, string> = {
     "تتعطل أنظمة CRM القائمة على جداول البيانات بصمت، قبل أن يلاحظ أحد ذلك بوقت طويل. هذه هي قائمة التحقق التي نعتمدها مع عملائنا قبل عملية النقل وأثناءها وبعدها.",
 };
 
+// Reading times of WordPress posts ("12 min read") on the Arabic blog.
+for (let n = 1; n <= 60; n++) {
+  const key = `${n} min read`;
+  if (!(key in blogUi)) blogUi[key] = n === 1 ? "دقيقة قراءة واحدة" : n === 2 ? "دقيقتان قراءة" : n <= 10 ? `${n} دقائق قراءة` : `${n} دقيقة قراءة`;
+}
+
 export default blogUi;

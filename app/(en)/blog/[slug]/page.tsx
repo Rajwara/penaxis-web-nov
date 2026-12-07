@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getAllPosts, getAnyPost } from "@/lib/blog";
+import { notFound, redirect } from "next/navigation";
+import { getAllPosts, getAnyPost, readableInArabic } from "@/lib/blog";
 import BlogArticle from "@/components/content/BlogArticle";
 
 // /blog/[slug]: built-in posts and WordPress posts (lib/blog.ts) in the shared
 // DetailLayout design. New WordPress posts render on first visit; pages refresh
 // every 5 minutes or instantly via /api/revalidate. Old /insights/[slug]
-// addresses redirect here.
+// addresses redirect here. A post that exists only in Arabic redirects to it.
 
 type Props = { params: { slug: string } };
 
@@ -14,13 +14,15 @@ export const revalidate = 300;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
+  return (await getAllPosts("en")).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await getAnyPost(params.slug);
+  const p = await getAnyPost(params.slug, "en");
   if (!p) return {};
-  const languages = p.source === "wordpress" ? { en: `/blog/${p.slug}` } : { en: `/blog/${p.slug}`, ar: `/ar/blog/${p.slug}` };
+  const ar = await getAnyPost(params.slug, "ar");
+  const languages: Record<string, string> = { en: `/blog/${p.slug}` };
+  if (ar && readableInArabic(ar)) languages.ar = `/ar/blog/${p.slug}`;
   return {
     title: `${p.title} - Penaxis`,
     description: p.excerpt,
@@ -30,6 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  if (!(await getAnyPost(params.slug))) notFound();
+  if (!(await getAnyPost(params.slug, "en"))) {
+    const ar = await getAnyPost(decodeURIComponent(params.slug), "ar");
+    if (ar && readableInArabic(ar)) redirect(`/ar/blog/${encodeURIComponent(ar.slug)}`);
+    notFound();
+  }
   return <BlogArticle slug={params.slug} />;
 }

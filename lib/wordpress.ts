@@ -10,8 +10,9 @@ import sanitizeHtml from "sanitize-html";
  * REVALIDATE_SECONDS, and refreshed instantly when WordPress calls
  * /api/revalidate (see app/api/revalidate/route.ts).
  *
- * Language: for now every WordPress post is English. When Arabic posts are
- * added later (e.g. with Polylang), filter by language here.
+ * Language: posts are English unless they carry the tag "arabic". An Arabic
+ * translation uses the English post's slug plus "-ar" (e.g. my-post-ar) and
+ * appears at /ar/blog/my-post, paired with the English /blog/my-post.
  */
 
 export const WP_TAG = "wp-posts";
@@ -26,7 +27,7 @@ export type WpPost = {
   readTime: string;
   image: string;
   html: string; // sanitised post content
-  lang: "en";
+  lang: "en" | "ar";
   source: "wordpress";
 };
 
@@ -38,7 +39,7 @@ type WpApiPost = {
   content?: { rendered?: string };
   _embedded?: {
     "wp:featuredmedia"?: { source_url?: string; media_details?: { sizes?: Record<string, { source_url?: string }> } }[];
-    "wp:term"?: { taxonomy?: string; name?: string }[][];
+    "wp:term"?: { taxonomy?: string; name?: string; slug?: string }[][];
   };
 };
 
@@ -73,25 +74,41 @@ export function cleanContent(html = ""): string {
   });
 }
 
-const readTime = (text: string) => `${Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220))} min read`;
+const minutes = (text: string) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
+/** "5 min read" in English or Arabic (Arabic number agreement). */
+export function readTimeLabel(n: number, lang: "en" | "ar" = "en"): string {
+  if (lang === "en") return `${n} min read`;
+  if (n === 1) return "دقيقة قراءة واحدة";
+  if (n === 2) return "دقيقتان قراءة";
+  return n <= 10 ? `${n} دقائق قراءة` : `${n} دقيقة قراءة`;
+}
+
+const ARABIC_TAGS = new Set(["arabic", "ar", "عربي", "العربية"]);
+const safeDecode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 
 function mapPost(p: WpApiPost): WpPost {
   const media = p._embedded?.["wp:featuredmedia"]?.[0];
   const image = media?.media_details?.sizes?.large?.source_url || media?.source_url || FALLBACK_IMAGE;
-  const category = (p._embedded?.["wp:term"] ?? []).flat().find((t) => t?.taxonomy === "category" && t.name && t.name !== "Uncategorized")?.name;
+  const terms = (p._embedded?.["wp:term"] ?? []).flat();
+  const category = terms.find((t) => t?.taxonomy === "category" && t.name && t.name !== "Uncategorized")?.name;
+  const lang = terms.some((t) => t?.taxonomy === "post_tag" && [t.name, t.slug].some((v) => v && ARABIC_TAGS.has(safeDecode(v).trim().toLowerCase())))
+    ? ("ar" as const)
+    : ("en" as const);
+  const raw = safeDecode(p.slug);
+  const slug = lang === "ar" ? raw.replace(/-ar$/i, "") : raw;
   const html = cleanContent(p.content?.rendered);
   const plain = toText(p.content?.rendered);
   const excerpt = toText(p.excerpt?.rendered) || plain.slice(0, 180);
   return {
-    slug: p.slug,
+    slug,
     title: toText(p.title?.rendered) || p.slug,
     excerpt,
-    category: category ? decodeEntities(category) : "Insights",
+    category: category ? decodeEntities(category) : lang === "ar" ? "رؤى ومقالات" : "Insights",
     date: (p.date || "").slice(0, 10),
-    readTime: readTime(plain),
+    readTime: readTimeLabel(minutes(plain), lang),
     image,
     html,
-    lang: "en",
+    lang,
     source: "wordpress",
   };
 }

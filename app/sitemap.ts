@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const wpPosts = await getWordPressPosts();
+  const wpPosts = (await getWordPressPosts()).filter((p) => p.lang === "en");
   const wpSlugs = new Set(wpPosts.map((p) => p.slug));
   const insightRoutes: MetadataRoute.Sitemap = [
     ...wpPosts.map((post) => ({ url: `${BASE_URL}/blog/${post.slug}`, lastModified: post.date || undefined, changeFrequency: "monthly" as const, priority: 0.6 })),

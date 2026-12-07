@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DetailLayout, { DetailArticle, DetailH2, DetailImage, DetailMeta, DetailNav, DetailP } from "@/components/detail/DetailLayout";
-import { AUTHOR, formatDate, getAllPosts } from "@/lib/blog";
+import { AUTHOR, formatDate, getAllPosts, isEnglishOnly } from "@/lib/blog";
 import { serverI18n } from "@/lib/i18n/server";
 import type { Lang } from "@/lib/i18n";
 
@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/i18n";
 
 export default async function BlogArticle({ slug, lang = "en" }: { slug: string; lang?: Lang }) {
   const { t, loc } = serverI18n(lang);
-  const all = await getAllPosts();
+  const all = await getAllPosts(lang);
   const post = all.find((p) => p.slug === slug);
   if (!post) notFound();
 
@@ -21,7 +21,7 @@ export default async function BlogArticle({ slug, lang = "en" }: { slug: string;
   const prev = all[(i + 1) % n];
   const next = all[(i - 1 + n) % n];
   // Arabic blog: English-only (WordPress) posts link to their English page.
-  const href = (p: typeof post) => (lang === "ar" && p.source === "wordpress" ? `/blog/${p.slug}` : loc(`/blog/${p.slug}`));
+  const href = (p: typeof post) => (isEnglishOnly(p, lang) ? `/blog/${p.slug}` : loc(`/blog/${p.slug}`));
 
   return (
     <>

@@ -34,19 +34,37 @@ export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug);
 // The blog shows both: the built-in posts above and any posts published in
 // WordPress (lib/wordpress.ts). A WordPress post with the same slug as a
 // built-in one replaces it, so posts can be moved into WordPress later.
+//
+// English blog: English WordPress posts + built-in posts.
+// Arabic blog: Arabic WordPress posts + built-in posts (translated through the
+// dictionary) + English WordPress posts that have no Arabic version yet
+// (shown as "In English" and linking to the English page).
 
 export type LocalPost = Post & { source: "local"; lang: "en" };
 export type BlogPost = LocalPost | WpPost;
 
 const LOCAL: LocalPost[] = POSTS.map((p) => ({ ...p, source: "local" as const, lang: "en" as const }));
 
-/** All posts, newest first. */
-export async function getAllPosts(): Promise<BlogPost[]> {
+const newestFirst = (a: BlogPost, b: BlogPost) => b.date.localeCompare(a.date);
+
+/** All posts for one language's blog, newest first. */
+export async function getAllPosts(lang: "en" | "ar" = "en"): Promise<BlogPost[]> {
   const wp = await getWordPressPosts();
-  const wpSlugs = new Set(wp.map((p) => p.slug));
-  return [...wp, ...LOCAL.filter((p) => !wpSlugs.has(p.slug))].sort((a, b) => b.date.localeCompare(a.date));
+  const wpEn = wp.filter((p) => p.lang === "en");
+  const enSlugs = new Set(wpEn.map((p) => p.slug));
+  const english: BlogPost[] = [...wpEn, ...LOCAL.filter((p) => !enSlugs.has(p.slug))];
+  if (lang === "en") return english.sort(newestFirst);
+  const wpAr = wp.filter((p) => p.lang === "ar");
+  const arSlugs = new Set(wpAr.map((p) => p.slug));
+  return [...wpAr, ...english.filter((p) => !arSlugs.has(p.slug))].sort(newestFirst);
 }
 
-export async function getAnyPost(slug: string): Promise<BlogPost | undefined> {
-  return (await getAllPosts()).find((p) => p.slug === slug);
+export async function getAnyPost(slug: string, lang: "en" | "ar" = "en"): Promise<BlogPost | undefined> {
+  return (await getAllPosts(lang)).find((p) => p.slug === slug);
 }
+
+/** On the Arabic blog: an English WordPress post with no Arabic version yet. */
+export const isEnglishOnly = (p: BlogPost, lang: "en" | "ar") => lang === "ar" && p.source === "wordpress" && p.lang === "en";
+
+/** True when the post can be read in Arabic at /ar/blog/<slug>. */
+export const readableInArabic = (p: BlogPost) => p.source === "local" || p.lang === "ar";

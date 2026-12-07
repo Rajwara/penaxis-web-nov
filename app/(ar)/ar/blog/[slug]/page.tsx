@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getAllPosts, getAnyPost } from "@/lib/blog";
+import { getAllPosts, getAnyPost, isEnglishOnly } from "@/lib/blog";
 import { translate } from "@/lib/i18n/server";
 import BlogArticle from "@/components/content/BlogArticle";
 
-// Arabic version of each blog post (built-in posts are translated on the
-// server). WordPress posts are English-only for now, so their Arabic address
-// sends visitors to the English article.
+// Arabic version of each blog post: Arabic WordPress posts (tag "arabic") and
+// the built-in posts (translated on the server). English WordPress posts with
+// no Arabic version send visitors to the English article.
 
 type Props = { params: { slug: string } };
 
@@ -14,22 +14,28 @@ export const revalidate = 300;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await getAllPosts()).filter((p) => p.source === "local").map((p) => ({ slug: p.slug }));
+  return (await getAllPosts("ar")).filter((p) => !isEnglishOnly(p, "ar")).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await getAnyPost(params.slug);
-  if (!p || p.source === "wordpress") return {};
+  const p = await getAnyPost(params.slug, "ar");
+  if (!p || isEnglishOnly(p, "ar")) return {};
+  const title = translate("ar", p.title);
+  const description = translate("ar", p.excerpt);
+  const languages: Record<string, string> = { ar: `/ar/blog/${p.slug}` };
+  if (await getAnyPost(params.slug, "en")) languages.en = `/blog/${p.slug}`;
   return {
-    title: `${translate("ar", p.title)} - Penaxis`,
-    description: translate("ar", p.excerpt),
-    alternates: { canonical: `/ar/blog/${p.slug}`, languages: { en: `/blog/${p.slug}`, ar: `/ar/blog/${p.slug}` } },
+    title: `${title} - Penaxis`,
+    description,
+    alternates: { canonical: `/ar/blog/${p.slug}`, languages },
+    openGraph: { title, description, images: [p.image], locale: "ar_AE" },
   };
 }
 
 export default async function Page({ params }: Props) {
-  const p = await getAnyPost(params.slug);
+  const slug = decodeURIComponent(params.slug);
+  const p = await getAnyPost(slug, "ar");
   if (!p) notFound();
-  if (p.source === "wordpress") redirect(`/blog/${p.slug}`);
-  return <BlogArticle slug={params.slug} lang="ar" />;
+  if (isEnglishOnly(p, "ar")) redirect(`/blog/${p.slug}`);
+  return <BlogArticle slug={slug} lang="ar" />;
 }

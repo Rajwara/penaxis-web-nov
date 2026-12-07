@@ -6,7 +6,7 @@ import ContactBanner from "@/components/contact-v2/ContactBanner";
 import "@/components/content/btn.css"; // was loaded via BtnContent; kept so the CSS order is unchanged
 import BlogList from "@/components/content/BlogList";
 import { Avatar, type PostSummary } from "@/components/content/PostCard";
-import { AUTHOR, formatDate, getAllPosts, type BlogPost } from "@/lib/blog";
+import { AUTHOR, formatDate, getAllPosts, isEnglishOnly, type BlogPost } from "@/lib/blog";
 import { serverI18n } from "@/lib/i18n/server";
 import type { Lang } from "@/lib/i18n";
 import { PillInner, pillClass } from "@/components/PillButton";
@@ -22,9 +22,9 @@ export default async function BlogIndex({ lang = "en" }: { lang?: Lang }) {
   const { t, loc } = serverI18n(lang);
 
   // English text (the client translates it); only the date is formatted here.
-  // WordPress posts are English-only for now: on the Arabic blog they link to
-  // the English article and carry an "In English" chip.
-  const englishOnly = (p: BlogPost) => lang === "ar" && p.source === "wordpress";
+  // English WordPress posts with no Arabic version link, on the Arabic blog,
+  // to the English article and carry an "In English" chip.
+  const englishOnly = (p: BlogPost) => isEnglishOnly(p, lang);
   const summary = (p: BlogPost): PostSummary => ({
     slug: p.slug,
     title: p.title,
@@ -36,7 +36,7 @@ export default async function BlogIndex({ lang = "en" }: { lang?: Lang }) {
     ...(englishOnly(p) ? { href: `/blog/${p.slug}`, englishOnly: true } : {}),
   });
 
-  const all = await getAllPosts();
+  const all = await getAllPosts(lang);
   const rest = all.slice(1).map(summary);
   const used = Array.from(new Set(rest.map((p) => p.category)));
   const f = summary(all[0]);
