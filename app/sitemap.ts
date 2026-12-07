@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { services, caseStudies, insights, industries, slugify } from "@/lib/data";
+import { services, caseStudies, industries, careers, slugify } from "@/lib/data";
+import { ENGAGEMENTS } from "@/lib/engagementForms";
 import { SUB_SERVICES } from "@/lib/subServices";
 import { getAllPosts, readableInArabic } from "@/lib/blog";
 import { hasArabic } from "@/lib/i18n";
@@ -62,7 +63,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const english = [...staticRoutes, ...serviceRoutes, ...subServiceRoutes, ...caseStudyRoutes, ...insightRoutes, ...industryRoutes];
+  const jobRoutes: MetadataRoute.Sitemap = careers.map((job) => ({
+    url: `${BASE_URL}/careers/${job.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  }));
+
+  const getStartedRoutes: MetadataRoute.Sitemap = Object.keys(ENGAGEMENTS).map((model) => ({
+    url: `${BASE_URL}/get-started/${model}`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  const english = [...staticRoutes, ...serviceRoutes, ...subServiceRoutes, ...caseStudyRoutes, ...insightRoutes, ...industryRoutes, ...jobRoutes, ...getStartedRoutes];
 
   // Every page that has an Arabic version is listed in both languages, each
   // pointing at the other (hreflang), so Google pairs them.
