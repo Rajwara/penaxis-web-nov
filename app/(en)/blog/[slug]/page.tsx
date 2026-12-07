@@ -1,24 +1,35 @@
 import type { Metadata } from "next";
-import { POSTS, getPost } from "@/lib/blog";
+import { notFound } from "next/navigation";
+import { getAllPosts, getAnyPost } from "@/lib/blog";
 import BlogArticle from "@/components/content/BlogArticle";
 
-// /blog/[slug]: single post in the supplied portfolio-single design (shared
-// DetailLayout). Old /insights/[slug] addresses redirect here.
+// /blog/[slug]: built-in posts and WordPress posts (lib/blog.ts) in the shared
+// DetailLayout design. New WordPress posts render on first visit; pages refresh
+// every 5 minutes or instantly via /api/revalidate. Old /insights/[slug]
+// addresses redirect here.
 
 type Props = { params: { slug: string } };
 
-export const dynamicParams = false;
+export const revalidate = 300;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const p = getPost(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await getAnyPost(params.slug);
   if (!p) return {};
-  return { title: `${p.title} - Penaxis`, description: p.excerpt, alternates: { canonical: `/blog/${p.slug}`, languages: { en: `/blog/${p.slug}`, ar: `/ar/blog/${p.slug}` } } };
+  const languages = p.source === "wordpress" ? { en: `/blog/${p.slug}` } : { en: `/blog/${p.slug}`, ar: `/ar/blog/${p.slug}` };
+  return {
+    title: `${p.title} - Penaxis`,
+    description: p.excerpt,
+    alternates: { canonical: `/blog/${p.slug}`, languages },
+    openGraph: { title: p.title, description: p.excerpt, images: [p.image] },
+  };
 }
 
-export default function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params }: Props) {
+  if (!(await getAnyPost(params.slug))) notFound();
   return <BlogArticle slug={params.slug} />;
 }

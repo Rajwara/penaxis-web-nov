@@ -6,7 +6,7 @@ import ContactBanner from "@/components/contact-v2/ContactBanner";
 import "@/components/content/btn.css"; // was loaded via BtnContent; kept so the CSS order is unchanged
 import BlogList from "@/components/content/BlogList";
 import { Avatar, type PostSummary } from "@/components/content/PostCard";
-import { AUTHOR, FEATURED, POSTS, formatDate, type Post } from "@/lib/blog";
+import { AUTHOR, formatDate, getAllPosts, type BlogPost } from "@/lib/blog";
 import { serverI18n } from "@/lib/i18n/server";
 import type { Lang } from "@/lib/i18n";
 import { PillInner, pillClass } from "@/components/PillButton";
@@ -18,11 +18,14 @@ import "@/components/content/home-v2-theme.css";
 // /blog (English) and /ar/blog (Arabic): the featured post is translated on
 // the server; the grid (BlogList, a client component) translates its own text.
 
-export default function BlogIndex({ lang = "en" }: { lang?: Lang }) {
+export default async function BlogIndex({ lang = "en" }: { lang?: Lang }) {
   const { t, loc } = serverI18n(lang);
 
   // English text (the client translates it); only the date is formatted here.
-  const summary = (p: Post): PostSummary => ({
+  // WordPress posts are English-only for now: on the Arabic blog they link to
+  // the English article and carry an "In English" chip.
+  const englishOnly = (p: BlogPost) => lang === "ar" && p.source === "wordpress";
+  const summary = (p: BlogPost): PostSummary => ({
     slug: p.slug,
     title: p.title,
     excerpt: p.excerpt,
@@ -30,11 +33,13 @@ export default function BlogIndex({ lang = "en" }: { lang?: Lang }) {
     date: formatDate(p.date, lang),
     readTime: p.readTime,
     image: p.image,
+    ...(englishOnly(p) ? { href: `/blog/${p.slug}`, englishOnly: true } : {}),
   });
 
-  const rest = POSTS.filter((p) => p !== FEATURED).map(summary);
+  const all = await getAllPosts();
+  const rest = all.slice(1).map(summary);
   const used = Array.from(new Set(rest.map((p) => p.category)));
-  const f = summary(FEATURED);
+  const f = summary(all[0]);
 
   return (
     <>
@@ -59,7 +64,7 @@ export default function BlogIndex({ lang = "en" }: { lang?: Lang }) {
                     <span className="featured-badge">{t("Featured article")}</span>
                   </div>
                   <div className="featured-body">
-                    <span className="eyebrow">{t(f.category)}</span>
+                    <span className="eyebrow">{t(f.category)}{f.englishOnly ? ` · ${t("In English")}` : ""}</span>
                     <h2>{t(f.title)}</h2>
                     <p>{t(f.excerpt)}</p>
                     <div className="featured-foot">
@@ -70,7 +75,7 @@ export default function BlogIndex({ lang = "en" }: { lang?: Lang }) {
                           <div className="author-date">{f.date}</div>
                         </div>
                       </div>
-                      <Link className={pillClass("dark")} href={loc(`/blog/${f.slug}`)}>
+                      <Link className={pillClass("dark")} href={f.href ?? loc(`/blog/${f.slug}`)}>
                         <PillInner label="Read Blog" />
                       </Link>
                     </div>

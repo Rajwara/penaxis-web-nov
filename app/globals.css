@@ -13686,3 +13686,31 @@ html.px-loaded .px-loader { display: none; }
 @media (max-width: 767px) {
   .ts-section { --ts-h: clamp(260px, calc(100svh - 430px), 460px); }
 }
+
+/* WordPress post content (lib/wordpress.ts) in the blog article design */
+.pd-wp { font-size: inherit; line-height: inherit; }
+.pd-wp > * + * { margin-top: 16px; }
+.pd-wp h2, .pd-wp h3 { margin: 48px 0 24px; font-family: var(--font-display); font-weight: 600; line-height: 1; text-transform: uppercase; letter-spacing: -0.01em; color: inherit; }
+.pd-wp h2 { font-size: clamp(36px, 5vw, 56px); }
+.pd-wp h3 { font-size: clamp(28px, 3.6vw, 40px); }
+.pd-wp h4 { margin: 32px 0 12px; font-size: 22px; font-weight: 600; }
+.pd-wp p { margin: 0 0 16px; }
+.pd-wp a { color: #6A449A; text-decoration: underline; text-underline-offset: 3px; }
+.pd-wp ul, .pd-wp ol { margin: 0 0 20px; padding-inline-start: 1.4em; }
+.pd-wp ul { list-style: disc; } .pd-wp ol { list-style: decimal; }
+.pd-wp li { margin: 6px 0; }
+.pd-wp li::marker { color: #6A449A; }
+.pd-wp blockquote { margin: 28px 0; padding: 4px 0 4px 22px; border-left: 3px solid #6A449A; font-size: 1.15em; font-style: italic; }
+html[dir="rtl"] .pd-wp blockquote { padding: 4px 22px 4px 0; border-left: 0; border-right: 3px solid #6A449A; }
+.pd-wp img { display: block; max-width: 100%; height: auto; margin: 28px auto; border-radius: 15px; }
+.pd-wp figure { margin: 28px 0; } .pd-wp figure img { margin: 0 auto; }
+.pd-wp figcaption { margin-top: 10px; font-size: 14px; color: #777; text-align: center; }
+.pd-wp hr { margin: 40px 0; border: 0; border-top: 1px solid #e3e3e3; }
+.pd-wp pre { overflow-x: auto; padding: 18px; border-radius: 12px; background: #111; color: #eee; font-size: 14px; }
+.pd-wp code { font-size: .92em; }
+.pd-wp table { width: 100%; border-collapse: collapse; margin: 24px 0; display: block; overflow-x: auto; }
+.pd-wp th, .pd-wp td { padding: 10px 12px; border: 1px solid #e3e3e3; text-align: start; }
+.pd-wp iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; margin: 28px 0; border: 0; border-radius: 15px; }
+/* "In English" chip on Arabic blog cards for English-only posts */
+.fwb .pc-chip--lang { left: 12px; bottom: 12px; }
+html[dir="rtl"] .fwb .pc-chip--lang { left: auto; right: 12px; }

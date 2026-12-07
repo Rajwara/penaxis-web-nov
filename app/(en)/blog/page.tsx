@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
+// New WordPress posts appear within 5 minutes (or instantly via /api/revalidate).
+export const revalidate = 300;
+
 export default function BlogPage() {
   return <BlogIndex />;
 }

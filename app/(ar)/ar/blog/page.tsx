@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ar/blog", languages: { en: "/blog", ar: "/ar/blog" } },
 };
 
+// New WordPress posts appear within 5 minutes (or instantly via /api/revalidate).
+export const revalidate = 300;
+
 export default function Page() {
   return <BlogIndex lang="ar" />;
 }

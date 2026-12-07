@@ -12,6 +12,10 @@ export type PostSummary = {
   date: string;
   readTime: string;
   image: string;
+  /** Set when the card should link somewhere other than this language's /blog/<slug> (e.g. an English-only post on /ar/blog). */
+  href?: string;
+  /** True for a post that only exists in English, shown on the Arabic blog. */
+  englishOnly?: boolean;
 };
 
 export function Avatar({ large, className = "" }: { large?: boolean; className?: string }) {
@@ -30,13 +34,14 @@ export function Avatar({ large, className = "" }: { large?: boolean; className?:
 export default function PostCard({ post }: { post: PostSummary; author?: string }) {
   const t = useT();
   const loc = useHref();
-  const href = loc(`/blog/${post.slug}`);
+  const href = post.href ?? loc(`/blog/${post.slug}`);
   return (
     <article className="pc" data-category={post.category}>
       <div className="pc-media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={post.image} alt="" loading="lazy" />
         <span className="pc-chip pc-chip--cat">{t(post.category)}</span>
+        {post.englishOnly && <span className="pc-chip pc-chip--lang" lang="en">{t("In English")}</span>}
         <span className="pc-chip pc-chip--time">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -47,7 +52,7 @@ export default function PostCard({ post }: { post: PostSummary; author?: string 
       </div>
       <div className="pc-body">
         <h3 className="pc-title">
-          <Link href={href} className="pc-link">
+          <Link href={href} className="pc-link" hrefLang={post.englishOnly ? "en" : undefined}>
             {t(post.title)}
           </Link>
         </h3>

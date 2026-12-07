@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
-import { POSTS, getPost } from "@/lib/blog";
+import { notFound, redirect } from "next/navigation";
+import { getAllPosts, getAnyPost } from "@/lib/blog";
 import { translate } from "@/lib/i18n/server";
 import BlogArticle from "@/components/content/BlogArticle";
 
-// Arabic version of each blog post (text translated on the server).
-export const dynamicParams = false;
+// Arabic version of each blog post (built-in posts are translated on the
+// server). WordPress posts are English-only for now, so their Arabic address
+// sends visitors to the English article.
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+type Props = { params: { slug: string } };
+
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return (await getAllPosts()).filter((p) => p.source === "local").map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const p = getPost(params.slug);
-  if (!p) return {};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await getAnyPost(params.slug);
+  if (!p || p.source === "wordpress") return {};
   return {
     title: `${translate("ar", p.title)} - Penaxis`,
     description: translate("ar", p.excerpt),
@@ -20,6 +27,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params }: Props) {
+  const p = await getAnyPost(params.slug);
+  if (!p) notFound();
+  if (p.source === "wordpress") redirect(`/blog/${p.slug}`);
   return <BlogArticle slug={params.slug} lang="ar" />;
 }
