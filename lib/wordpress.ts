@@ -74,7 +74,7 @@ export function cleanContent(html = ""): string {
   });
 }
 
-const minutes = (text: string) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
+const minutes = (text: string) => Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 200));
 /** "5 min read" in English or Arabic (Arabic number agreement). */
 export function readTimeLabel(n: number, lang: "en" | "ar" = "en"): string {
   if (lang === "en") return `${n} min read`;
@@ -88,7 +88,10 @@ const safeDecode = (s: string) => { try { return decodeURIComponent(s); } catch 
 
 function mapPost(p: WpApiPost): WpPost {
   const media = p._embedded?.["wp:featuredmedia"]?.[0];
-  const image = media?.media_details?.sizes?.large?.source_url || media?.source_url || FALLBACK_IMAGE;
+  // Full-size upload (WordPress already caps huge uploads at 2560px) so the
+  // article banner stays sharp; "large" (1024px) is only a fallback.
+  const sizes = media?.media_details?.sizes;
+  const image = media?.source_url || sizes?.["2048x2048"]?.source_url || sizes?.["1536x1536"]?.source_url || sizes?.large?.source_url || FALLBACK_IMAGE;
   const terms = (p._embedded?.["wp:term"] ?? []).flat();
   const category = terms.find((t) => t?.taxonomy === "category" && t.name && t.name !== "Uncategorized")?.name;
   const lang = terms.some((t) => t?.taxonomy === "post_tag" && [t.name, t.slug].some((v) => v && ARABIC_TAGS.has(safeDecode(v).trim().toLowerCase())))
