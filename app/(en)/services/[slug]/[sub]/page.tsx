@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { SUB_SERVICES, getSubService } from "@/lib/subServices";
 import SubServicePage from "@/components/SubServicePage";
 
@@ -10,7 +11,7 @@ export function generateStaticParams() {
   return SUB_SERVICES.map((s) => ({ slug: s.parent, sub: s.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+function pageMetadata({ params }: Props): Metadata {
   const s = getSubService(params.slug, params.sub);
   if (!s) return { title: "Service - Penaxis" };
   const url = `/services/${s.parent}/${s.slug}`;
@@ -19,4 +20,8 @@ export function generateMetadata({ params }: Props): Metadata {
 
 export default function Page({ params }: Props) {
   return <SubServicePage slug={params.slug} sub={params.sub} />;
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

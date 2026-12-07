@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import AboutHeroBanner from "@/components/AboutHeroBanner";
 import AboutTestimonials from "@/components/AboutTestimonials";
@@ -9,13 +10,13 @@ import AboutTeamSlider from "@/components/AboutTeamSlider";
 import HomeV2Cta from "@/components/HomeV2Cta";
 import Footer from "@/components/Footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Who We Are - Penaxis",
   description: "Meet the team behind Penaxis - the strategists, engineers, and growth specialists building for our clients.",
   alternates: {
     canonical: "/who-we-are",
   },
-};
+});
 
 export default function AboutV2Page() {
   return (

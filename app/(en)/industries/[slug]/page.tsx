@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,7 +16,7 @@ export function generateStaticParams() {
   return ALL_INDUSTRIES.map((ind) => ({ slug: slugify(ind.title) }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+function pageMetadata({ params }: { params: { slug: string } }): Metadata {
   const industry = ALL_INDUSTRIES.find((ind) => slugify(ind.title) === params.slug);
   if (!industry) return { title: "Industries - Penaxis" };
   return {
@@ -42,4 +43,8 @@ export default function IndustrySlugPage({ params }: { params: { slug: string } 
       <Footer />
     </>
   );
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

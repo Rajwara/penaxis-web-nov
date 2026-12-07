@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,7 +16,7 @@ export function generateStaticParams() {
   return Object.keys(ENGAGEMENTS).map((model) => ({ model }));
 }
 
-export function generateMetadata({ params }: { params: { model: string } }): Metadata {
+function pageMetadata({ params }: { params: { model: string } }): Metadata {
   if (!isEngagementModel(params.model)) return { title: "Get started - Penaxis" };
   const m = ENGAGEMENT_META[params.model];
   return {
@@ -38,4 +39,8 @@ export default function GetStartedPage({ params }: { params: { model: string } }
       <Footer />
     </>
   );
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

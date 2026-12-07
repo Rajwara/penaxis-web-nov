@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import NxHero, { NxT } from "@/components/industry/NxHero";
 import IndustrySearch from "@/components/industry/IndustrySearch";
@@ -25,13 +26,13 @@ const INDUSTRY_FAQS = [
 ].map((f) => ({ ...f, image: "" }));
 import Footer from "@/components/Footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Industries - Penaxis",
   description: "24 industries, one team - see how Penaxis builds for each one.",
   alternates: {
     canonical: "/industries",
   },
-};
+});
 
 export default function IndustriesPage() {
   return (

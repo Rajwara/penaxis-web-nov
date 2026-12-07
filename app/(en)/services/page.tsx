@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import AboutHeroBanner from "@/components/AboutHeroBanner";
 import HomeV2Services from "@/components/HomeV2Services";
@@ -8,13 +9,13 @@ import HomeV2Cta from "@/components/HomeV2Cta";
 import TechStackShowcase from "@/components/TechStackShowcase";
 import Footer from "@/components/Footer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Services - Penaxis",
   description: "AI-powered MVPs, digital transformation, fractional sales and growth, and web/CRM software - everything Penaxis builds, in one place.",
   alternates: {
     canonical: "/services",
   },
-};
+});
 
 export default function ServicesPage() {
   return (

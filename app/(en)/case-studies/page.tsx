@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import PageHeroBanner from "@/components/PageHeroBanner";
 import CaseStudyV2Grid from "@/components/CaseStudyV2Grid";
@@ -7,14 +8,14 @@ import GeoCoverage from "@/components/GeoCoverage";
 import Footer from "@/components/Footer";
 import { caseStudies } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Case Studies: AI, Software & Digital Projects - Penaxis",
   description:
     "Explore real Penaxis projects: AI products, web platforms, mobile apps and business software delivered for clients in logistics, healthcare, e-commerce, fintech and more. Browse by industry, service or technology.",
   alternates: {
     canonical: "/case-studies",
   },
-};
+});
 
 // Structured data: the case studies listed on this page.
 const listJsonLd = {

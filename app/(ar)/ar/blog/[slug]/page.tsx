@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
 import { getAllPosts, getAnyPost, isEnglishOnly } from "@/lib/blog";
 import { translate } from "@/lib/i18n/server";
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
   return (await getAllPosts("ar")).filter((p) => !isEnglishOnly(p, "ar")).map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function pageMetadata({ params }: Props): Promise<Metadata> {
   const p = await getAnyPost(params.slug, "ar");
   if (!p || isEnglishOnly(p, "ar")) return {};
   const title = translate("ar", p.title);
@@ -38,4 +39,8 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
   if (isEnglishOnly(p, "ar")) redirect(`/blog/${p.slug}`);
   return <BlogArticle slug={slug} lang="ar" />;
+}
+
+export async function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Promise<Metadata> {
+  return withSeo(await pageMetadata(props));
 }

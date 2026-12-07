@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import GetStartedEn from "@/app/(en)/get-started/[model]/page";
 import { ENGAGEMENTS, ENGAGEMENT_META, isEngagementModel } from "@/lib/engagementForms";
 import { translate } from "@/lib/i18n/server";
@@ -9,7 +10,7 @@ export function generateStaticParams() {
   return Object.keys(ENGAGEMENTS).map((model) => ({ model }));
 }
 
-export function generateMetadata({ params }: { params: { model: string } }): Metadata {
+function pageMetadata({ params }: { params: { model: string } }): Metadata {
   if (!isEngagementModel(params.model)) return { title: `${translate("ar", "Get started")} - Penaxis` };
   const m = ENGAGEMENT_META[params.model];
   return {
@@ -21,4 +22,8 @@ export function generateMetadata({ params }: { params: { model: string } }): Met
 
 export default function Page({ params }: { params: { model: string } }) {
   return <GetStartedEn params={params} />;
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

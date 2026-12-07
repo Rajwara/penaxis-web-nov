@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { caseStudies } from "@/lib/data";
 import { translate } from "@/lib/i18n/server";
 import CaseStudyArticle from "@/components/case-study/CaseStudyArticle";
@@ -8,7 +9,7 @@ export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+function pageMetadata({ params }: { params: { slug: string } }): Metadata {
   const study = caseStudies.find((c) => c.slug === params.slug);
   if (!study) return { title: "دراسة حالة - Penaxis" };
   return {
@@ -23,4 +24,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function Page({ params }: { params: { slug: string } }) {
   return <CaseStudyArticle slug={params.slug} lang="ar" />;
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
 import { getAllPosts, getAnyPost, readableInArabic } from "@/lib/blog";
 import BlogArticle from "@/components/content/BlogArticle";
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
   return (await getAllPosts("en")).map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function pageMetadata({ params }: Props): Promise<Metadata> {
   const p = await getAnyPost(params.slug, "en");
   if (!p) return {};
   const ar = await getAnyPost(params.slug, "ar");
@@ -38,4 +39,8 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
   return <BlogArticle slug={params.slug} />;
+}
+
+export async function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Promise<Metadata> {
+  return withSeo(await pageMetadata(props));
 }

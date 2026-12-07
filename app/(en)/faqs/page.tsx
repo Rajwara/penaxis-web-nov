@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactBanner from "@/components/contact-v2/ContactBanner";
@@ -8,11 +9,11 @@ import { FAQ } from "@/lib/faq";
 // /faqs: photo banner (same design as /contact-us and /blog), then one
 // section per topic in the supplied faq-section design (FaqSections).
 // The site's main FAQ page; /faq redirects here.
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "FAQs - Penaxis",
   description: "What Penaxis does, where we are based, our services, AI and automation, how we work, pricing and ownership: answers to common questions about working with Penaxis.",
   alternates: { canonical: "/faqs" },
-};
+});
 
 // FAQPage structured data (every question on the page) for search results.
 const faqJsonLd = {

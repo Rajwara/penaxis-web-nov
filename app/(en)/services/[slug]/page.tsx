@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import ServiceDetail from "@/components/ServiceDetail";
@@ -9,7 +10,7 @@ export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+function pageMetadata({ params }: { params: { slug: string } }): Metadata {
   const service = services.find((s) => s.slug === params.slug);
   if (!service) return { title: "Service - Penaxis" };
   return {
@@ -34,4 +35,8 @@ export default function ServiceSlugPage({ params }: { params: { slug: string } }
       <Footer />
     </>
   );
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

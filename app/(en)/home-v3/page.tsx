@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 // Inter Tight Light (300) for the 14px body text; 400-800 load site-wide.
 import "@fontsource/inter-tight/300.css";
@@ -16,13 +17,13 @@ import Footer from "@/components/Footer";
 // under .hv3-page in globals.css, so /home-v2 is unaffected.
 
 // Work in progress, kept out of search.
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   title: "Penaxis | Home v3 (preview)",
   robots: {
     index: false,
     follow: false,
   },
-};
+});
 
 export default function HomeV3() {
   return (

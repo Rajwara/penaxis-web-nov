@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import VideoBanner from "@/components/VideoBanner";
 import HorizontalGallery from "@/components/HorizontalGallery";
@@ -15,12 +16,12 @@ import Footer from "@/components/Footer";
 // manually, or edit it freely for one-off experiments.
 
 // Sandbox page, not real content - kept out of search.
-export const metadata: Metadata = {
+export const metadata: Metadata = withSeo({
   robots: {
     index: false,
     follow: false,
   },
-};
+});
 
 export default function MockTestPage() {
   return (

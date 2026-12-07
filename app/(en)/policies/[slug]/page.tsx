@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 import { POLICIES, getPolicy } from "@/lib/policies";
 import PolicyArticle from "@/components/content/PolicyArticle";
 
@@ -14,7 +15,7 @@ export function generateStaticParams() {
   return POLICIES.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+function pageMetadata({ params }: Props): Metadata {
   const p = getPolicy(params.slug);
   if (!p) return {};
   return {
@@ -26,4 +27,8 @@ export function generateMetadata({ params }: Props): Metadata {
 
 export default function PolicyPage({ params }: Props) {
   return <PolicyArticle slug={params.slug} />;
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { services, caseStudies, insights, industries, slugify } from "@/lib/data";
 import { SUB_SERVICES } from "@/lib/subServices";
-import { getWordPressPosts } from "@/lib/wordpress";
+import { getAllPosts, readableInArabic } from "@/lib/blog";
+import { hasArabic } from "@/lib/i18n";
 
 export const revalidate = 300;
 
@@ -43,16 +44,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const wpPosts = (await getWordPressPosts()).filter((p) => p.lang === "en");
-  const wpSlugs = new Set(wpPosts.map((p) => p.slug));
-  const insightRoutes: MetadataRoute.Sitemap = [
-    ...wpPosts.map((post) => ({ url: `${BASE_URL}/blog/${post.slug}`, lastModified: post.date || undefined, changeFrequency: "monthly" as const, priority: 0.6 })),
-    ...insights.filter((post) => !wpSlugs.has(post.slug)).map((post) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-  ];
+  // Blog: English posts (WordPress + built-in); Arabic versions are added below.
+  const enPosts = await getAllPosts("en");
+  const arPosts = (await getAllPosts("ar")).filter(readableInArabic);
+  const arSlugs = new Set(arPosts.map((p) => p.slug));
+  const enSlugs = new Set(enPosts.map((p) => p.slug));
+  const insightRoutes: MetadataRoute.Sitemap = enPosts.map((post) => ({
+    url: `${BASE_URL}/blog/${post.slug}`,
+    lastModified: post.source === "wordpress" ? post.date : undefined,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
 
   const industryRoutes: MetadataRoute.Sitemap = industries.map((ind) => ({
     url: `${BASE_URL}/industries/${slugify(ind.title)}`,
@@ -60,5 +62,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...subServiceRoutes, ...caseStudyRoutes, ...insightRoutes, ...industryRoutes];
+  const english = [...staticRoutes, ...serviceRoutes, ...subServiceRoutes, ...caseStudyRoutes, ...insightRoutes, ...industryRoutes];
+
+  // Every page that has an Arabic version is listed in both languages, each
+  // pointing at the other (hreflang), so Google pairs them.
+  const out: MetadataRoute.Sitemap = [];
+  for (const e of english) {
+    const path = e.url.slice(BASE_URL.length) || "/";
+    const isPost = path.startsWith("/blog/");
+    const ar = isPost ? arSlugs.has(path.slice(6)) : hasArabic(path);
+    if (!ar) {
+      out.push(e);
+      continue;
+    }
+    const arUrl = `${BASE_URL}${path === "/" ? "/ar" : "/ar" + path}`;
+    const alternates = { languages: { en: e.url, ar: arUrl } };
+    out.push({ ...e, alternates }, { ...e, url: arUrl, alternates });
+  }
+  // Arabic-only blog posts
+  for (const p of arPosts) {
+    if (!enSlugs.has(p.slug)) out.push({ url: `${BASE_URL}/ar/blog/${encodeURIComponent(p.slug)}`, changeFrequency: "monthly", priority: 0.6 });
+  }
+  return out;
 }

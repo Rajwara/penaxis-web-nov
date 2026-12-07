@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/seo";
 // Same type system as /home-v2 (Big Shoulders + Wix Madefor Display).
 import "@fontsource-variable/big-shoulders/opsz.css";
 import "@fontsource-variable/wix-madefor-display/index.css";
@@ -13,7 +14,7 @@ export function generateStaticParams() {
   return careers.map((c) => ({ slug: c.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+function pageMetadata({ params }: { params: { slug: string } }): Metadata {
   const role = careers.find((c) => c.slug === params.slug);
   if (!role) return {};
   return {
@@ -25,4 +26,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function Page({ params }: { params: { slug: string } }) {
   return <JobDetail slug={params.slug} lang="ar" />;
+}
+
+export function generateMetadata(props: Parameters<typeof pageMetadata>[0]): Metadata {
+  return withSeo(pageMetadata(props));
 }
