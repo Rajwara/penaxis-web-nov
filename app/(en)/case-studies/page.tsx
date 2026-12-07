@@ -11,7 +11,7 @@ import { caseStudies } from "@/lib/data";
 export const metadata: Metadata = withSeo({
   title: "Case Studies: AI, Software & Digital Projects - Penaxis",
   description:
-    "Explore real Penaxis projects: AI products, web platforms, mobile apps and business software delivered for clients in logistics, healthcare, e-commerce, fintech and more. Browse by industry, service or technology.",
+    "Explore real Penaxis projects: AI products, web platforms, mobile apps and business software built for clients across logistics, healthcare, retail and more.",
   alternates: {
     canonical: "/case-studies",
   },

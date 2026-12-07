@@ -41,6 +41,9 @@ const organizationJsonLd = {
   name: "Penaxis",
   url: "https://www.penaxis.com/ar",
   logo: "https://www.penaxis.com/icon.png",
+  description: "تجمع Penaxis بين الذكاء الاصطناعي وتطوير البرمجيات والاستراتيجية الرقمية وخبرة المبيعات لمساعدة الشركات على العمل بذكاء أكبر والنمو بشكل أسرع.",
+  email: "info@penaxis.com",
+  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "info@penaxis.com", url: "https://www.penaxis.com/ar/contact-us", availableLanguage: ["English", "Arabic"] },
 };
 
 export default function ArabicRootLayout({ children }: { children: React.ReactNode }) {

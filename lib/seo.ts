@@ -8,7 +8,7 @@ import { englishPath, hasArabic } from "@/lib/i18n";
 // results. Page-specific values (e.g. a blog post's image) always win.
 
 const SITE = "https://www.penaxis.com";
-const DEFAULT_IMAGE = { url: "/og-image.jpg", width: 1200, height: 630, alt: "Penaxis" };
+const DEFAULT_IMAGE = { url: "/og-image.jpg", width: 1200, height: 630, alt: "Penaxis - Growth & Technology Partner" };
 const MAX_DESC = 160;
 
 export function trimDescription(s: string, max = MAX_DESC): string {

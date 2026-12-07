@@ -11,7 +11,7 @@ import { FAQ } from "@/lib/faq";
 // The site's main FAQ page; /faq redirects here.
 export const metadata: Metadata = withSeo({
   title: "FAQs - Penaxis",
-  description: "What Penaxis does, where we are based, our services, AI and automation, how we work, pricing and ownership: answers to common questions about working with Penaxis.",
+  description: "Answers to common questions about Penaxis: our services, AI and automation, how we work, pricing, ownership and where we are based.",
   alternates: { canonical: "/faqs" },
 });
 
