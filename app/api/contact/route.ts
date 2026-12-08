@@ -124,9 +124,21 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("Contact form submission failed:", err);
+    // A short, secret-free reason for the logs and the response, so a failure
+    // can be traced from Vercel → Logs without exposing settings.
+    const e = err as { message?: string; code?: string; responseCode?: number };
+    const reason = /Missing SMTP configuration/.test(e?.message || "")
+      ? "smtp_settings_missing"
+      : e?.code === "EAUTH" || e?.responseCode === 535
+        ? "smtp_login_rejected"
+        : e?.code === "ECONNECTION" || e?.code === "ETIMEDOUT" || e?.code === "ESOCKET" || e?.code === "EDNS"
+          ? "smtp_connection_failed"
+          : e?.responseCode
+            ? `smtp_error_${e.responseCode}`
+            : "send_failed";
+    console.error(`Contact form submission failed [${reason}]:`, err);
     return NextResponse.json(
-      { error: "Something went wrong sending your message. Please try again or email us directly." },
+      { error: "Something went wrong sending your message. Please try again or email us directly.", reason },
       { status: 500 }
     );
   }
