@@ -55,8 +55,8 @@ const organizationJsonLd = {
   url: "https://www.penaxis.com",
   logo: "https://www.penaxis.com/icon.png",
   description: "Penaxis combines AI, software development, digital strategy, and sales expertise to help businesses operate smarter and grow faster.",
-  email: "info@penaxis.com",
-  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "info@penaxis.com", url: "https://www.penaxis.com/contact-us", availableLanguage: ["English", "Arabic"] },
+  email: "support@penaxis.com",
+  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: "support@penaxis.com", url: "https://www.penaxis.com/contact-us", availableLanguage: ["English", "Arabic"] },
 };
 
 export default function RootLayout({

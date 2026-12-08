@@ -448,8 +448,8 @@ export const POLICIES: Policy[] = [
               },
               "Email: ",
               {
-                a: "info@penaxis.com",
-                href: "mailto:info@penaxis.com"
+                a: "support@penaxis.com",
+                href: "mailto:support@penaxis.com"
               },
               {
                 br: true
@@ -804,8 +804,8 @@ export const POLICIES: Policy[] = [
               },
               "Email: ",
               {
-                a: "info@penaxis.com",
-                href: "mailto:info@penaxis.com"
+                a: "support@penaxis.com",
+                href: "mailto:support@penaxis.com"
               },
               {
                 br: true

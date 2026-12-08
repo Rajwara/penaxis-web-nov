@@ -394,8 +394,8 @@ const policies: Record<string, string> = {
     "DHA Rahbar، لاهور، باكستان",
   "Email: ":
     "البريد الإلكتروني: ",
-  "info@penaxis.com":
-    "info@penaxis.com",
+  "support@penaxis.com":
+    "support@penaxis.com",
   "Phone: +92 317 4731492":
     "الهاتف: \u2066+92 317 4731492\u2069",
   "Website: penaxis.com":

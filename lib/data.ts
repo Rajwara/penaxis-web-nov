@@ -489,7 +489,7 @@ export const team = [
 
 export const contact = {
   phone: "+92-317-4731492",
-  email: "info@penaxis.com",
+  email: "support@penaxis.com",
   linkedin: "/company/penaxis",
   website: "www.penaxis.com",
   address: "2nd floor, 3-P, DHA Rahbar, Lahore, Pakistan, 54000",
