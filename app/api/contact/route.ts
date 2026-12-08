@@ -16,7 +16,7 @@ import { sendFormSubmission, type FormAttachment } from "@/lib/mailer";
 // since that would turn this endpoint into an open relay.
 
 const RECIPIENT_BY_FORM_TYPE: Record<string, string> = {
-  careers: "hr@penaxis.com",
+  careers: "support@penaxis.com",
 };
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024; // 3MB per file
