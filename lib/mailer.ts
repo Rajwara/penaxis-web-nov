@@ -9,7 +9,7 @@ import nodemailer from "nodemailer";
 //   SMTP_PORT        e.g. 465
 //   SMTP_USER        the mailbox that authenticates, e.g. adeel.aslam@penaxis.com
 //   SMTP_PASS        that mailbox's password
-//   CONTACT_TO_EMAIL where submissions should be delivered (defaults to SMTP_USER if unset)
+//   CONTACT_TO_EMAIL optional: where submissions go (default hr@penaxis.com)
 
 function getTransporter() {
   const host = process.env.SMTP_HOST;
@@ -46,7 +46,8 @@ export type FormSubmission = {
 
 export async function sendFormSubmission({ source, fields, attachments, to: toOverride }: FormSubmission) {
   const transporter = getTransporter();
-  const to = toOverride || process.env.CONTACT_TO_EMAIL || process.env.SMTP_USER!;
+  // Every form and the Paxi chatbot deliver to the HR inbox.
+  const to = toOverride || process.env.CONTACT_TO_EMAIL || "hr@penaxis.com";
   const from = process.env.SMTP_USER!;
 
   const rows = Object.entries(fields)
