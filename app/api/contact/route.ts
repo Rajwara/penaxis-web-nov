@@ -97,11 +97,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing form fields." }, { status: 400 });
     }
 
-    // Basic honeypot check — if the hidden field is filled, silently
-    // pretend success without sending an email (bot submission).
-    if (fields.company_website) {
-      return NextResponse.json({ ok: true });
-    }
+    // Honeypot: a hidden field real visitors never see. Messages that fill it
+    // are still delivered (never silently dropped, since browser autofill can
+    // fill hidden fields), but flagged as possible spam in the subject.
+    const trapped = !!(fields.px_trap || fields.company_website);
+    delete fields.px_trap;
+    delete fields.company_website;
+    if (trapped) source = `Possible spam: ${source}`;
 
     const name = (fields.name || "").trim();
     const email = (fields.email || "").trim();

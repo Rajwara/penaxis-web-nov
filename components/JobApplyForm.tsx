@@ -16,7 +16,7 @@ import { useLang, useT } from "./i18n/LocaleProvider";
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const ACCEPT = ".pdf,.doc,.docx";
-const empty = { firstName: "", lastName: "", email: "", phone: "", currentSalary: "", desiredSalary: "", company_website: "" };
+const empty = { firstName: "", lastName: "", email: "", phone: "", currentSalary: "", desiredSalary: "", px_trap: "" };
 
 export default function JobApplyForm({ roleTitle }: { roleTitle: string }) {
   const t = useT();
@@ -62,7 +62,7 @@ export default function JobApplyForm({ roleTitle }: { roleTitle: string }) {
           role: roleTitle,
           currentSalary: form.currentSalary.trim(),
           desiredSalary: form.desiredSalary.trim(),
-          company_website: form.company_website,
+          px_trap: form.px_trap,
           ...(lang === "ar" ? { Language: "Arabic" } : {}),
         },
         [resume],
@@ -128,7 +128,7 @@ export default function JobApplyForm({ roleTitle }: { roleTitle: string }) {
         <input id="ja-des" type="text" required maxLength={80} value={form.desiredSalary} onChange={set("desiredSalary")} placeholder={t("e.g. PKR 200,000 / month")} />
       </div>
       {/* Honeypot — hidden from people, filled by bots */}
-      <input className="job-hp" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.company_website} onChange={set("company_website")} />
+      <input className="job-hp" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.px_trap} onChange={set("px_trap")} />
       <PillButton type="submit" label={status === "sending" ? "Sending…" : "Submit Application"} disabled={status === "sending"} block className="job-submit" />
       {status === "error" && <p className="job-error" role="alert">{error}</p>}
     </form>

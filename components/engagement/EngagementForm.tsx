@@ -166,7 +166,7 @@ export default function EngagementForm({
       "Source page": origin,
       Referrer: document.referrer,
       "UTM parameters": utm,
-      company_website: honey, // honeypot (hidden field), checked server-side
+      px_trap: honey, // honeypot (hidden field), checked server-side
     };
     const source = `Engagement enquiry — ${cfg.crumb}`;
     try {

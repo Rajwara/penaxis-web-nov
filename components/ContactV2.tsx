@@ -48,7 +48,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 export default function ContactV2() {
   const t = useT();
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", company_website: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", px_trap: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
@@ -65,9 +65,9 @@ export default function ContactV2() {
         email: form.email.trim(),
         subject: form.subject.trim(),
         message: form.message.trim(),
-        company_website: form.company_website,
+        px_trap: form.px_trap,
       });
-      setForm({ name: "", email: "", subject: "", message: "", company_website: "" });
+      setForm({ name: "", email: "", subject: "", message: "", px_trap: "" });
       setStatus("sent");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -154,7 +154,7 @@ export default function ContactV2() {
                 <textarea id="cv2-message" placeholder={t("Message")} maxLength={5000} value={form.message} onChange={update("message")} />
               </div>
               {/* Honeypot — hidden from people, filled by bots */}
-              <input className="cv2-hp" type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.company_website} onChange={update("company_website")} />
+              <input className="cv2-hp" type="text" name="px_trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.px_trap} onChange={update("px_trap")} />
               <PillButton type="submit" label={t(status === "sending" ? "Sending…" : "Send a message")} disabled={status === "sending"} className="cv2-submit" />
               {status === "sent" && <p className="cv2-form-msg" role="status">{t("Thanks! Your message has been sent.")}</p>}
               {status === "error" && <p className="cv2-form-msg is-error" role="alert">{t(error)}</p>}

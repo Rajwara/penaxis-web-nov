@@ -60,7 +60,7 @@ export default function HomeV2Cta({
   const [slidIn, setSlidIn] = useState(false);
   const [jsReady, setJsReady] = useState(false);
 
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", company_website: "", phone: "", company: "", industry: extended?.defaultIndustry ?? "", service: extended?.defaultService ?? "", consent: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", px_trap: "", phone: "", company: "", industry: extended?.defaultIndustry ?? "", service: extended?.defaultService ?? "", consent: "" });
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
 
   // Mega-menu "Start a project" / "Talk to us" links land on
@@ -190,14 +190,14 @@ export default function HomeV2Cta({
               service: form.service,
               message: form.message.trim(),
               privacy_consent: "Agreed",
-              company_website: form.company_website,
+              px_trap: form.px_trap,
             }
           : {
               name: form.name.trim(),
               email: form.email.trim(),
               subject: form.subject.trim(),
               message: form.message.trim(),
-              company_website: form.company_website,
+              px_trap: form.px_trap,
             }
       );
       setStatus("success");
@@ -327,7 +327,7 @@ export default function HomeV2Cta({
                       )}
 
                       {/* Honeypot — hidden from people, filled by bots */}
-                      <input className="hv2q-hp" type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.company_website} onChange={update("company_website")} />
+                      <input className="hv2q-hp" type="text" name="px_trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.px_trap} onChange={update("px_trap")} />
 
                       <PillButton type="submit" label={btnLabel} variant="light" block disabled={status === "sending"} />
                     </form>
